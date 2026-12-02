@@ -140,6 +140,15 @@ a:focus-visible{outline:3px solid var(--omg-teal);outline-offset:4px}
 }
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.omg-site,.omg-card,.omg-card-action{transition:none}}
 
+
+/* Scheda pianificata: si abilita automaticamente quando il simulatore è pubblicato */
+.omg-card-action.omg-card-pending,
+.omg-card-action.omg-card-pending:hover {
+  background:#e9efee;
+  border-color:#bccac7;
+  color:#61716e;
+  cursor:default;
+}
 </style>
 </head>
 <body>
@@ -230,6 +239,10 @@ a:focus-visible{outline:3px solid var(--omg-teal);outline-offset:4px}
   <a class="omg-card-action" href="Ard-LedRGB/" target="_blank" rel="noopener noreferrer" aria-label="Apri PWM e LED RGB in una nuova scheda">Apri simulatore <span aria-hidden="true">↗</span></a>
 </article><article class="omg-card">
   <div class="omg-card-head"><span class="omg-card-spark" aria-hidden="true"></span><span class="omg-card-label">ESPERIENZA INTERATTIVA</span></div>
+  <h3>NeoPixel — Strisce LED</h3><p>Scopri i LED indirizzabili e le animazioni di luce con Arduino.</p>
+  <span class="omg-card-action omg-card-pending" data-omg-neopixel data-path="Ard-NeoPixel/" role="status">In preparazione</span>
+</article><article class="omg-card">
+  <div class="omg-card-head"><span class="omg-card-spark" aria-hidden="true"></span><span class="omg-card-label">ESPERIENZA INTERATTIVA</span></div>
   <h3>Buzzer</h3><p>Regola frequenza e durata del buzzer passivo, esplora le note e osserva il codice Arduino.</p>
   <a class="omg-card-action" href="Ard-Buzzer/" target="_blank" rel="noopener noreferrer" aria-label="Apri Buzzer in una nuova scheda">Apri simulatore <span aria-hidden="true">↗</span></a>
 </article><article class="omg-card">
@@ -241,5 +254,32 @@ a:focus-visible{outline:3px solid var(--omg-teal);outline-offset:4px}
 </main>
 <footer class="omg-footer"><span>OMG Virtual Lab · Simulazioni didattiche da confrontare con misure reali in laboratorio.</span><a href="catalogo/">Catalogo compatto per Google Sites ↗</a></footer>
 </div>
+
+<script>
+// Attiva automaticamente NeoPixel dopo la pubblicazione di Ard-NeoPixel/index.html.
+// Prima della pubblicazione, nessun link porta a una pagina inesistente.
+(function () {
+  const pending = document.querySelector('[data-omg-neopixel]');
+  if (!pending) return;
+  const path = pending.getAttribute('data-path');
+  fetch(path + 'index.html', {method:'HEAD', cache:'no-store'})
+    .then(function (response) {
+      if (!response.ok) return;
+      const a = document.createElement('a');
+      a.className = 'omg-card-action';
+      a.href = path;
+      a.target = '_blank';
+      a.rel = 'noopener noreferrer';
+      a.setAttribute('aria-label', 'Apri NeoPixel in una nuova scheda');
+      a.append('Apri simulatore ');
+      const arrow = document.createElement('span');
+      arrow.setAttribute('aria-hidden', 'true');
+      arrow.textContent = '↗';
+      a.appendChild(arrow);
+      pending.replaceWith(a);
+    })
+    .catch(function () {});
+}());
+</script>
 </body>
 </html>
