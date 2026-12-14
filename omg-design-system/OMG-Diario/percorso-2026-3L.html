@@ -1,0 +1,184 @@
+<!doctype html><html lang="it"><meta charset="utf-8"><meta name="robots" content="noindex,nofollow"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer"><title>OMG! · Percorso di classe</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#14161a;color:#fafafa;font:16px/1.45 "Inter",system-ui,sans-serif}
+main{max-width:980px;margin:auto;padding:clamp(16px,4vw,36px)}header,footer,.row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+header{padding-bottom:18px;border-bottom:1px solid #393d46;font-weight:650}b{color:#ffda66}header span:last-child,small{color:#c3c9d4}
+h1{font-size:clamp(28px,5vw,43px);line-height:1.08;letter-spacing:-.04em;margin:26px 0 22px}
+nav{display:flex;gap:4px;padding:4px;border-radius:13px;background:#282c33}button,select,a{font:inherit;color:inherit;cursor:pointer;border:0;border-radius:9px;padding:10px 12px;background:#30343c}
+nav button{flex:1;background:none;color:#ccd1d9;font-weight:600;font-size:clamp(12px,2vw,16px);padding:11px 3px}
+nav button[aria-pressed=true]{background:#ffda66;color:#191c22}
+.row{margin:22px 0 14px}h2{font-size:18px;margin:0}section{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+article{border-radius:14px;padding:17px 18px;display:flex;flex-direction:column;align-items:flex-start;gap:9px;overflow-wrap:anywhere;box-shadow:inset 0 1px #ffffff30,inset 0 -4px #0002;break-inside:avoid}
+article small{color:white;font-weight:550;font-size:13px}article .row{margin:0;width:100%}strong{font-size:21px;line-height:1.2;letter-spacing:-.02em}p{white-space:pre-wrap;margin:0}
+.actions{margin-top:auto;display:flex;gap:6px;flex-wrap:wrap;padding-top:6px;align-items:center}
+a,label{font-size:14px;font-weight:600;display:inline-flex;align-items:center;gap:6px;text-decoration:none;padding:7px 10px;background:#10162544;border-radius:8px;cursor:pointer}
+a:hover,label:hover{background:#12152177}input{width:17px;height:17px;accent-color:#17212c;margin:0}article:has(input:checked){box-shadow:inset 0 0 0 2px #fff9}
+footer{padding:14px 16px;margin-top:18px;background:#272b32;border-radius:12px}progress{max-width:100%;accent-color:#7edab7}footer[hidden]{display:none}
+@media(max-width:600px){section{grid-template-columns:1fr}nav button{letter-spacing:-.03em}main{padding:12px}header{font-size:14px}}
+@media print{body{print-color-adjust:exact;-webkit-print-color-adjust:exact}footer{display:none}}
+[hidden]{display:none!important}.options{display:grid;gap:12px;margin:22px 0}
+.options button{text-align:left;padding:16px;white-space:pre-wrap;overflow-wrap:anywhere}
+.options button:hover:enabled{background:#465565}.options button.right{background:#17705b}.options button.wrong{background:#92364a}
+.primary,#launch{background:#ffda66;color:#13151a;font-weight:650;margin:14px 8px 14px 0}
+#test h2{font-size:clamp(20px,3vw,26px);margin-top:12px;white-space:pre-wrap;overflow-wrap:anywhere}
+#test{max-width:760px;margin:auto}#test h1{overflow-wrap:anywhere}#subject{max-width:100%}
+</style>
+<main><header><span><b>OMG!</b> Virtual Lab</span><span id="year"></span></header><div id="course"><h1 id="title">Percorso di classe</h1>
+<nav aria-label="Percorso"><button id="lez">Lezioni</button><button id="qua">Quaderno</button><button id="quiz">Autovalutazione</button></nav>
+<div class="row"><h2 id="heading"></h2><select aria-label="Materia" id="subject"><option value="">Tutte le materie</option><option>TPS</option><option>Sistemi</option></select><select aria-label="Data" id="dates"></select></div><button id="launch" hidden></button><section id="blocks"></section>
+<footer hidden><output aria-live="polite"></output><progress></progress></footer></div><div id="test" hidden></div><p id="message" role="status"></p></main>
+<script>
+let data={"banks":[],"year":"2026 / 27","classe":"3L","lez":[],"qua":[],"quiz":[]},tab=/*TAB*/'lez',selected=/*DATE*/'',version=-1;
+const checked=new Set(),el=id=>document.getElementById(id);
+const colors={'Arduino':'#2868b5','Laboratorio':'#8c429f','Principi e circuiti':'#aa5014','PLC':'#147864','Robotica':'#af3763'};
+function dateText(date){return new Date(date+'T12:00:00').toLocaleDateString('it-IT',{day:'numeric',month:'long',year:'numeric'})}
+function append(parent,tag,text){const node=document.createElement(tag);node.textContent=text;parent.append(node);return node}
+function update(){
+ const boxes=document.querySelectorAll('article input:not(.choose)');
+ const count=[...boxes].filter(box=>box.checked).length;
+ document.querySelector('footer').hidden=!boxes.length;
+ const bar=document.querySelector('progress');bar.max=boxes.length||1;bar.value=count;
+ document.querySelector('output').textContent=(tab==='qua'?'Attività completate':tab==='quiz'?'Argomenti che conosco':'Argomenti ripassati')+' · '+count+' di '+boxes.length;
+}
+const chosen=new Set();
+let running=false;
+function shuffle(list){
+ const copy=[...list];
+ for(let i=copy.length-1;i>0;i--){
+  const j=Math.floor(Math.random()*(i+1));
+  [copy[i],copy[j]]=[copy[j],copy[i]];
+ }
+ return copy;
+}
+function buildTest(banks){
+ const pools=shuffle(banks).map(bank=>shuffle(bank.questions).map(q=>({...q,title:bank.title})));
+ const questions=[];
+ const length=Math.max(20,banks.length);
+ while(questions.length<length&&pools.some(pool=>pool.length)){
+  for(const pool of pools){
+   if(pool.length)questions.push(pool.pop());
+   if(questions.length===length)break;
+  }
+ }
+ return shuffle(questions);
+}
+function button(parent,text,action){
+ const node=append(parent,'button',text);node.onclick=action;return node;
+}
+function selectBank(parent,bank){
+ const label=append(parent,'label',''),box=append(label,'input','');
+ box.className='choose';box.type='checkbox';box.checked=chosen.has(bank.title);label.append(' Includi nel quiz');
+ box.onchange=()=>{
+  if(box.checked)chosen.add(bank.title);else chosen.delete(bank.title);
+  updateLaunch();
+ };
+}
+function activeBanks(){
+ return (data.banks||[]).filter(bank=>chosen.has(bank.title)&&matches(bank)&&bank.date<=el('dates').value);
+}
+function updateLaunch(){
+ const banks=activeBanks();
+ el('launch').hidden=!banks.length||tab==='qua';
+ el('launch').textContent='Avvia quiz · '+banks.length+(banks.length===1?' lezione':' lezioni')+' · '+Math.max(20,banks.length)+' domande';
+ el('launch').onclick=()=>startTest(banks);
+}
+function startTest(banks){
+ const questions=buildTest(banks);
+ if(!questions.length)return;
+ running=true;
+ const panel=el('test');
+ el('course').hidden=true;panel.hidden=false;
+ let index=0,correct=0;
+ const stats=new Map();
+ function leave(){
+  running=false;panel.hidden=true;
+  if(data.single)singleView();else{el('course').hidden=false;render()}
+ }
+ function next(){
+  panel.replaceChildren();
+  const question=questions[index];
+  const top=append(panel,'div','');top.className='row';
+  append(top,'small','Domanda '+(index+1)+' di '+questions.length);
+  button(top,'Esci',leave);
+  append(panel,'b',question.title);append(panel,'h2',question.prompt);
+  const options=append(panel,'div','');options.className='options';
+  const feedback=append(panel,'p','');feedback.setAttribute('role','status');
+  for(const position of shuffle([0,1,2])){
+   const option=button(options,question.options[position],()=>{
+    for(const node of options.children)node.disabled=true;
+    const ok=position===question.answer;
+    const result=stats.get(question.title)||{ok:0,total:0};
+    result.total++;if(ok){result.ok++;correct++}
+    stats.set(question.title,result);
+    option.className=ok?'right':'wrong';
+    feedback.textContent=ok?'Risposta corretta.':'La risposta corretta è «'+question.options[question.answer]+'».';
+    const more=++index<questions.length;
+    button(panel,more?'Prossima domanda':'Mostra risultato',more?next:finish).className='primary';
+   });
+  }
+ }
+ function finish(){
+  panel.replaceChildren();
+  const score=Math.max(1,Math.round(100*correct/questions.length)/10);
+  append(panel,'h1',score.toLocaleString('it-IT')+' / 10');
+  append(panel,'p',correct+' risposte corrette su '+questions.length);
+  for(const [name,result] of stats){
+   const line=append(panel,'div','');line.className='row';
+   append(line,'strong',name);append(line,'span',result.ok+' / '+result.total);
+  }
+  button(panel,'Riprova',()=>startTest(banks)).className='primary';
+  button(panel,'Chiudi',leave);
+ }
+ next();
+}
+function singleView(){
+ el('course').hidden=true;el('test').hidden=false;
+ el('test').replaceChildren();el('year').textContent='Autovalutazione';
+ append(el('test'),'h1',data.banks[0].title);
+ button(el('test'),'Inizia · 20 domande',()=>startTest(data.banks)).className='primary';
+}
+function matches(item){
+ const subject=el('subject').value;
+ return !subject||item.subjects?.includes(subject);
+}
+el('subject').onchange=()=>{selected='';render()};
+function render(){
+ if(running)return;
+ if(data.single){singleView();return}
+ el('year').textContent='A.S. '+data.year;el('title').textContent='Classe '+data.classe;
+ for(const id of ['lez','qua','quiz'])el(id).setAttribute('aria-pressed',id===tab);
+ const journal=tab==='qua',rows=(tab==='quiz'?[...(data.banks||[]),...data.quiz]:data[tab]).filter(matches).sort((a,b)=>a.date.localeCompare(b.date)),dates=[...new Set(rows.map(r=>r.date))].sort();
+ const today=new Date().toLocaleDateString('sv-SE',{timeZone:'Europe/Rome'});
+ const current=dates.includes(selected)?selected:(journal?dates.find(d=>d>=today):null)||dates.at(-1);
+ el('dates').replaceChildren(...dates.map(day=>new Option((journal?'Controllo del ':'Fino al ')+dateText(day),day)));
+ el('dates').hidden=!dates.length;el('dates').value=current||'';
+ el('heading').textContent=journal?'Da preparare sul quaderno':tab==='quiz'?'Mettiti alla prova':'Lezioni svolte';
+ const list=el('blocks');list.replaceChildren();
+ for(const item of rows.filter(r=>journal?r.date===current:r.date<=current)){
+  const card=append(list,'article','');card.style.backgroundColor=colors[item.category]||'#405780';
+  const row=append(card,'div','');row.className='row';append(row,'small',[item.category,...(item.subjects||[])].join(' · '));
+  if(!journal)append(row,'small',dateText(item.date));
+  append(card,'strong',item.title);
+  if(item.detail)append(card,'p',item.detail);
+  const actions=append(card,'div','');actions.className='actions';
+  if(item.url&&tab!=='quiz'){
+   const lesson=append(actions,'a','Lezione ↗');lesson.href=item.url;lesson.target='_blank';lesson.rel='noopener noreferrer';
+  }
+  const bank=data.banks?.find(bank=>bank.title===item.title);
+  if(bank&&(tab==='lez'||item.questions)){
+   selectBank(actions,bank);
+   button(actions,'Quiz singolo',()=>startTest([bank]));
+  }
+  if(item.link&&!item.questions){const a=append(actions,'a',tab==='quiz'?'Apri quiz ↗':'Apri PDF ↗');a.href=item.link;a.target='_blank';a.rel='noopener noreferrer'}
+  const label=append(actions,'label',''),box=append(label,'input','');box.type='checkbox';
+  const key=JSON.stringify([tab,item.title,item.date]);box.checked=checked.has(key);
+  box.onchange=()=>{if(box.checked)checked.add(key);else checked.delete(key);update()};
+  label.append(journal?'Fatto':tab==='quiz'?'Lo so spiegare':'Ripassato');
+ }
+ if(!list.children.length)append(list,'p',journal?'Nessuna consegna per ora.':tab==='quiz'?'Nessuna attività di autovalutazione per ora.':'Nessuna lezione svolta per ora.');
+ update();updateLaunch();
+}
+for(const id of ['lez','qua','quiz'])el(id).onclick=()=>{if(data){tab=id;selected='';render()}};
+el('dates').onchange=event=>{selected=event.target.value;render()};
+
+if(data)render();</script></html>
