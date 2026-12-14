@@ -1,0 +1,164 @@
+[
+  {
+    "id": "led",
+    "name": "LED acceso",
+    "category": "Componenti",
+    "description": "Diodo a emissione luminosa. In continua si usa con una limitazione di corrente.",
+    "base": true,
+    "alt": "LED acceso",
+    "status": "pending"
+  },
+  {
+    "id": "lampada",
+    "name": "Lampada e manopola",
+    "category": "Vita reale",
+    "description": "Regolazione della luminosità: esempio applicativo.",
+    "base": false,
+    "alt": "Lampada e manopola",
+    "status": "pending"
+  },
+  {
+    "id": "resistore-condensatore",
+    "name": "Resistore e condensatore",
+    "category": "Componenti",
+    "description": "Coppia illustrativa per parlare di reti RC e filtraggio.",
+    "base": false,
+    "alt": "Resistore e condensatore",
+    "status": "pending"
+  },
+  {
+    "id": "oscilloscopio",
+    "name": "Oscilloscopio",
+    "category": "Strumenti",
+    "description": "Visualizza l’andamento della tensione nel tempo.",
+    "base": false,
+    "alt": "Oscilloscopio",
+    "status": "pending"
+  },
+  {
+    "id": "resistore",
+    "name": "Resistore fisso",
+    "category": "Componenti",
+    "description": "Oppone resistenza al passaggio di corrente. Valore in ohm (Ω). Le bande dell’esempio indicano 1 kΩ ±5%.",
+    "base": true,
+    "alt": "Resistore fisso",
+    "status": "pending"
+  },
+  {
+    "id": "condensatore-elettrolitico",
+    "name": "Condensatore elettrolitico",
+    "category": "Componenti",
+    "description": "Accumula carica; rispettare polarità e tensione nominale quando il modello è polarizzato.",
+    "base": true,
+    "alt": "Condensatore elettrolitico",
+    "status": "pending"
+  },
+  {
+    "id": "condensatore-ceramico",
+    "name": "Condensatore ceramico",
+    "category": "Componenti",
+    "description": "Condensatore generalmente non polarizzato, utilizzato anche per il disaccoppiamento.",
+    "base": true,
+    "alt": "Condensatore ceramico",
+    "status": "pending"
+  },
+  {
+    "id": "potenziometro",
+    "name": "Potenziometro rotativo",
+    "category": "Componenti",
+    "description": "Resistore variabile a tre terminali, con cursore. Può essere collegato come partitore di tensione.",
+    "base": true,
+    "alt": "Potenziometro rotativo",
+    "status": "pending"
+  },
+  {
+    "id": "trimmer",
+    "name": "Trimmer",
+    "category": "Componenti",
+    "description": "Resistore variabile per tarature e regolazioni occasionali, spesso azionato con un cacciavite.",
+    "base": true,
+    "alt": "Trimmer",
+    "status": "pending"
+  },
+  {
+    "id": "ldr",
+    "name": "Fotoresistore (LDR)",
+    "category": "Componenti",
+    "description": "La sua resistenza varia con l’illuminazione, normalmente diminuendo quando aumenta la luce.",
+    "base": true,
+    "alt": "Fotoresistore (LDR)",
+    "status": "pending"
+  },
+  {
+    "id": "diodo",
+    "name": "Diodo assiale",
+    "category": "Componenti",
+    "description": "Conduce prevalentemente in un verso. La banda sul corpo identifica normalmente il catodo.",
+    "base": true,
+    "alt": "Diodo assiale",
+    "status": "pending"
+  },
+  {
+    "id": "transistor-to92",
+    "name": "Transistor (TO-92)",
+    "category": "Componenti",
+    "description": "Esempio di contenitore a tre terminali. Funzione e piedinatura dipendono dal dispositivo.",
+    "base": true,
+    "alt": "Transistor (TO-92)",
+    "status": "pending"
+  },
+  {
+    "id": "pulsante",
+    "name": "Pulsante tattile",
+    "category": "Componenti",
+    "description": "Contatto momentaneo. I collegamenti interni dipendono dal modello; verificare con il multimetro.",
+    "base": true,
+    "alt": "Pulsante tattile",
+    "status": "pending"
+  },
+  {
+    "id": "integrato-dip",
+    "name": "Circuito integrato DIP-14",
+    "category": "Componenti",
+    "description": "Contenitore a 14 pin. Tacca e riferimento aiutano a orientarlo; consultare il datasheet per le funzioni dei pin.",
+    "base": true,
+    "alt": "Circuito integrato DIP-14",
+    "status": "pending"
+  },
+  {
+    "id": "breadboard",
+    "name": "Breadboard",
+    "category": "Maker",
+    "description": "Piastra per prototipi senza saldatura. La disposizione dei collegamenti interni va verificata sul modello.",
+    "base": false,
+    "alt": "Breadboard",
+    "status": "pending"
+  },
+  {
+    "id": "multimetro",
+    "name": "Multimetro digitale",
+    "category": "Strumenti",
+    "description": "Misura tensione, resistenza e corrente secondo funzione, boccole e limiti dello strumento.",
+    "base": false,
+    "alt": "Multimetro digitale",
+    "status": "pending"
+  },
+  {
+    "id": "saldatore",
+    "name": "Saldatore",
+    "category": "Strumenti",
+    "description": "Utensile per saldatura elettronica: usare supporto, aspirazione fumi e protezioni appropriate.",
+    "base": false,
+    "alt": "Saldatore",
+    "status": "pending"
+  },
+  {
+    "id": "jumper",
+    "name": "Cavetti jumper",
+    "category": "Maker",
+    "description": "Collegamenti rimovibili per prototipi; verificare il tipo di connettore necessario.",
+    "base": false,
+    "alt": "Cavetti jumper",
+    "status": "pending"
+  }
+]

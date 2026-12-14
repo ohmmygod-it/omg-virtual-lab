@@ -1,0 +1,22 @@
+"use strict";
+(()=>{
+const $=s=>document.querySelector(s), grid=$('#asset-grid'),search=$('#asset-search'),cat=$('#asset-category'),filterStatus=$('#asset-status'),count=$('#asset-count'),empty=$('#asset-empty'),exportButton=$('#export-catalog');
+const statuses={pending:'Da valutare',approved:'Approvata',revise:'Da rivedere',redo:'Da rifare'};
+const key='omg-illustrations-review-09:'+location.pathname.replace(/[^/]+$/,'');
+let local={};try{local=JSON.parse(localStorage.getItem(key)||'{}')||{}}catch{};
+let data=[],cards=[];
+const state=e=>statuses[local[e.id]]?local[e.id]:statuses[e.status]?e.status:'pending';
+const norm=s=>String(s).toLocaleLowerCase('it').normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+function el(tag,cls,text){const n=document.createElement(tag);if(cls)n.className=cls;if(text!==undefined)n.textContent=text;return n;}
+function filter(){let n=0;for(const {card,e} of cards){const ok=(!cat.value||e.category===cat.value)&&(!filterStatus.value||state(e)===filterStatus.value)&&norm([e.name,e.description,e.category,e.id].join(' ')).includes(norm(search.value.trim()));card.hidden=!ok;if(ok)n++;}count.textContent=`${n} di ${data.length} illustrazioni`;empty.hidden=n!==0;}
+function asset(e){const path=`assets/illustrations/${e.id}.svg`,url=new URL(path,location.href).href, card=el('article','catalog-card'),figure=el('figure'),img=el('img');img.src=path;img.alt=e.alt||e.name;img.width=220;img.height=170;img.loading='lazy';figure.append(img);const h=el('h2');h.append(el('span',null,e.name));card.append(figure,el('p','label-line',e.category),h,el('p',null,e.description));
+const label=el('label','asset-review','Revisione'),select=el('select');select.setAttribute('aria-label','Revisione: '+e.name);for(const [v,t] of Object.entries(statuses)){const o=el('option',null,t);o.value=v;select.append(o)}select.value=state(e);label.append(select);card.append(label);
+select.addEventListener('change',()=>{local[e.id]=select.value;try{localStorage.setItem(key,JSON.stringify(local))}catch{}filter()});
+const bar=el('div','actionbar'),a=el('a','btn solid','SVG ↓');a.href=path;a.download=e.id+'.svg';const b=el('button','btn subtle','Copia HTML');b.type='button';const feedback=el('p','copy-status');feedback.setAttribute('aria-live','polite');
+const code=document.createElement('img');code.setAttribute('src',location.protocol==='file:'?path:url);code.setAttribute('alt',e.alt||e.name);code.setAttribute('width','220');code.setAttribute('height','170');code.setAttribute('loading','lazy');
+b.addEventListener('click',async()=>{try{if(navigator.clipboard&&window.isSecureContext){await navigator.clipboard.writeText(code.outerHTML)}else{const t=el('textarea');t.value=code.outerHTML;document.body.append(t);t.select();const ok=document.execCommand('copy');t.remove();if(!ok)throw Error('copy')}feedback.textContent='Codice copiato.'}catch{feedback.textContent=code.outerHTML;}});
+bar.append(a,b);card.append(bar,el('code','asset-id',path),feedback);grid.append(card);cards.push({card,e});}
+async function init(){try{const response=await fetch('assets/illustrations/catalogo.json',{cache:'no-cache'});if(!response.ok)throw Error('HTTP '+response.status);data=await response.json();if(!Array.isArray(data)||data.some(e=>!e||!/^[-a-z0-9]+$/.test(e.id)||!e.name||!e.category))throw Error('Indice non valido');const categories=[...new Set(data.map(e=>e.category))].sort((a,b)=>a.localeCompare(b,'it'));for(const c of categories){const o=el('option',null,c);o.value=c;cat.append(o)}const requested=new URLSearchParams(location.search).get('categoria');if(categories.includes(requested))cat.value=requested;data.forEach(asset);$('#total-assets').textContent=data.length;exportButton.disabled=false;filter();}catch(e){count.textContent='Impossibile caricare l’indice JSON. Apri la libreria su GitHub Pages o tramite un server HTTP locale; controlla che catalogo.json sia presente e valido.';console.error(e);}}
+search.addEventListener('input',filter);cat.addEventListener('change',filter);filterStatus.addEventListener('change',filter);
+exportButton.addEventListener('click',()=>{const out=data.map(e=>({...e,status:state(e)})),blob=new Blob([JSON.stringify(out,null,2)+'\n'],{type:'application/json'}),url=URL.createObjectURL(blob),a=el('a');a.href=url;a.download='catalogo.json';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000)});init();
+})();

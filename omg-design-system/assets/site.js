@@ -1,0 +1,6 @@
+/* Testata e footer condivisi. Percorsi relativi alla posizione di questo script. */
+(()=>{const base=new URL('../',document.currentScript.src), href=p=>new URL(p,base).href, page=document.body.dataset.page;
+const head=document.querySelector('header.top'), foot=document.querySelector('footer.foot');
+if(head){head.innerHTML=`<div class="wrap nav"><a href="${href('index.html')}" class="brand" aria-label="OhmMyGod.it – Design system"><img src="${href('assets/logo.svg')}" alt="OhmMyGod.it – Elettroni e dintorni" width="350" height="96"></a><nav class="navlinks" aria-label="Navigazione principale"><a href="${href('index.html')}" ${page==='master'?'aria-current="page"':''}>Master Article</a><a href="${href('illustrazioni.html')}" ${page==='illustrations'?'aria-current="page"':''}>Illustrations</a><a href="https://ohmmygod.it/">Sito OMG ↗</a></nav></div>`;}
+if(foot){foot.innerHTML='<div class="wrap"><span>OhmMyGod.it · Hybrid Lab / Design System 0.9</span><a href="#top">Torna all’inizio ↑</a></div>';}
+})();
