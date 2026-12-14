@@ -1,0 +1,688 @@
+<!doctype html><html lang="it"><meta charset="utf-8"><meta name="robots" content="noindex,nofollow"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Diario di laboratorio · OMG</title><style>
+*{box-sizing:border-box}body{margin:0;color:#20262f;background:linear-gradient(110deg,#fff7e2,#fff 50%,#e3f3ef);min-height:100vh;font:16px/1.5 "Instrument Sans",system-ui,sans-serif}header,main{max-width:1250px;margin:auto;padding:20px 5%}header{display:flex;align-items:center;gap:18px;border-bottom:1px solid #c5cdc8}header b{background:#ffdc59;transform:rotate(-5deg);border:2px solid;border-radius:8px;box-shadow:4px 4px #169587;padding:5px}header small{letter-spacing:2px}h1{font-size:clamp(36px,5vw,68px);letter-spacing:-.06em;margin:12px 0 20px;line-height:1.12}h1 span{color:#13796f}h2,h3{margin:0 0 8px}p{margin:6px 0 16px}.layout{display:grid;grid-template-columns:1.25fr 1fr;gap:22px;align-items:start}.panel{padding:22px;background:white;border:1.5px solid;border-radius:18px;box-shadow:3px 4px #20262f12}label{display:inline-grid;gap:4px;font-size:14px;font-weight:650}.bar{display:flex;flex-wrap:wrap;align-items:end;gap:12px;margin-bottom:18px}button,input,select,textarea{font:inherit;color:inherit}button,select,input,textarea{border:1px solid #87928e;border-radius:8px;padding:8px;background:#fff}button,select{cursor:pointer}button[aria-pressed=true]{background:#20262f;color:white}button:hover{border-color:#13796f}.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.tile{min-height:78px;text-align:left;display:flex;flex-direction:column;justify-content:space-between;background:#f4faf8;border-color:#c5d7d1;transition:transform .15s;overflow-wrap:anywhere}.tile small{color:#14796e}.tile:hover{transform:translateY(-2px);background:#fff4bc}.event{border-left:3px solid #169587;padding:4px 0 14px 15px;margin:10px 0}.event button{font-size:13px}.muted{color:#52615e}.empty{background:#f6f7f4;padding:18px;border-radius:10px}.note{display:block;width:100%;margin:8px 0}.switch{display:flex;gap:6px}dialog{border:2px solid;border-radius:16px;max-width:90vw}dialog::backdrop{background:#17252a66}@media(max-width:780px){.layout{grid-template-columns:1fr}.grid{grid-template-columns:repeat(3,1fr)}}@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+.planned{border-left:3px dashed #aa7522;background:#fffaf0}.done{background:#f3faf7}.event small{display:block}.event label{display:flex;align-items:center;gap:6px;margin:5px 0}.event input[type=date]{max-width:150px}.event{padding:10px 14px;border-radius:4px}#status{position:sticky;bottom:0;background:#fff9df;padding:8px;border-radius:8px}summary{cursor:pointer;font-weight:700;padding:12px 0}summary span{float:right;font-weight:500;color:#52615e}aside details{border-top:1px solid #d7e2de}aside .grid{margin-bottom:14px}#sheet{padding:0;width:min(970px,96vw);max-width:96vw;max-height:96dvh;border:0;background:#16181c}
+#sheet[open]{display:flex;flex-direction:column}
+#sheet .bar{margin:0;padding:12px;background:white;gap:8px;align-items:center}
+#sheet label{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+#sheet iframe{width:100%;height:78dvh;min-height:0;border:0}
+#downloadStudent,#preview{background:#ffdc59;border-color:#20262f;font-weight:600}
+#closeSheet{margin-left:auto}
+.switch{flex-wrap:wrap}.switch button{font-size:14px}
+#material{width:430px}#material label,#liveLinks label{display:grid;margin-bottom:12px}
+#material input,#liveLinks input{min-width:0;width:100%}#liveLinks>div{display:flex;gap:6px;margin-bottom:10px}
+#share{margin:12px 0 20px;background:#fff;border:1px solid #bdd4ce;border-radius:12px;padding:0 15px 4px}
+#share summary{color:#17665c}#share button,#newLesson{margin-bottom:8px}#share p{font-size:14px}
+.grid{grid-template-columns:repeat(auto-fit,minmax(min(126px,100%),1fr))}
+.brick{border-radius:11px;color:white;display:flex;flex-direction:column;box-shadow:inset 0 -4px #0002;transition:transform .17s}
+.brick:hover{transform:translateY(-2px)}.brick button{color:inherit;background:transparent;border:0;text-align:left}
+.brick button:hover{background:#0002;transform:none}.brick small{color:white}.brick .tile{flex:1}
+.brick .editPdf{font-size:12px;padding:7px 9px;border-top:1px solid #ffffff44;border-radius:0 0 11px 11px}
+.brick strong{font-size:15px}.event strong{display:block;margin:6px 0}
+#material{width:620px;max-height:90dvh}#material fieldset,.subjects{border:1px solid #b7c8c3;border-radius:10px;margin:10px 0;padding:12px}
+#questions input,#questions textarea,#questions select,#quizEmbed{width:100%;margin-bottom:6px}
+#material .inline,.subjects{display:flex;align-items:center;gap:12px}
+#material .inline input{width:auto}#bankError{color:#982d23}#quizCode{width:550px}
+#questionEditor{margin:12px 0}#materialForm>button[type=submit]{background:#ffdc59}
+:root{color-scheme:dark;--ink:#f4f6fb;--teal:#7ce1c4;--line:#383e49;--yellow:#ffda66}
+body{background:#121419;color:var(--ink);font-family:Inter,system-ui,sans-serif}
+header,main{max-width:1390px;padding-inline:4%}header{border-color:var(--line)}header b{color:#15191f;box-shadow:4px 4px #49b89f}
+header small{color:#b4bdcb}h1{font-size:clamp(35px,4vw,56px);margin-bottom:26px}h1 span,#share summary{color:var(--teal)}
+.layout{grid-template-columns:1.13fr 1fr}.panel,dialog,#share,#sheet .bar{background:#1d2129;border:1px solid var(--line);color:var(--ink);box-shadow:none}
+.panel{padding:clamp(16px,2vw,26px)}h2{font-size:22px;letter-spacing:-.03em}.panel h2{margin-bottom:16px}
+input,select,textarea,button{background:#292f39;border-color:#48515e;color:var(--ink);font-size:15px}
+button{font-weight:550;transition:background .15s}button:hover{background:#394250;border-color:#8491a4}
+input[type=checkbox]{accent-color:var(--teal);width:17px;height:17px}
+input:focus-visible,textarea:focus-visible,select:focus-visible,button:focus-visible,summary:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
+.switch{background:#262b35;border-radius:12px;padding:4px}.switch button{border:none;background:transparent;color:#c5ceda}
+.switch button[aria-pressed=true],#preview,#downloadStudent,#materialForm>button[type=submit],#importQuiz{background:var(--yellow);color:#191c22;border-color:transparent}
+#newLesson{background:#21463f;color:#96f4d7;border-color:#33655b}
+#share{padding:0 16px 3px}#status,.empty{background:#212730;color:#c7d2df}#status{border:1px solid var(--line);font-size:14px;padding:10px 15px}
+.muted,summary span,::placeholder{color:#aab5c5}aside details{border-color:var(--line)}
+aside summary{color:var(--accent);font-size:17px}aside summary span{font-size:14px}
+.event{background:#252c36;border-radius:12px;padding:15px;margin-bottom:16px;border-left:4px solid var(--accent)}
+.event.planned{border-left-style:dashed}.event strong{font-size:20px;letter-spacing:-.02em}
+.event small{color:#d1d8e2}.event label{color:#e2e8f1}.event textarea{background:#1a1e26}
+.subjects,#material fieldset{border-color:#48515e}.subjects legend,#material legend{color:var(--teal);font-size:14px}
+.brick{border-radius:12px}.brick .tile{padding:11px 12px}.brick .editPdf{padding:9px 12px}
+#material{width:680px}#materialForm>h2{margin-bottom:22px}#questionEditor{background:#161a21;padding:0 15px;border-radius:12px;margin:18px 0}
+#questionCount{color:var(--teal)}#bulkText,#promptFallback{width:100%;padding:12px;line-height:1.45;resize:vertical}
+#bulkResult{color:#ffdc81;font-size:14px;margin:8px 0}#bankError{color:#ffa299}
+#questionEditor details{border-top:1px solid var(--line)}#materialForm .bar{margin:8px 0}
+@media(max-width:800px){.layout{grid-template-columns:1fr}.panel{min-width:0}.switch{gap:2px}.switch button{font-size:13px;padding:8px 6px}#material{padding:14px;max-width:96vw}}
+#manage{padding:0 16px;margin:12px 0;background:#1d2129;border:1px solid #383e49;border-radius:12px}
+#manage input,#manage select{max-width:100%}#manage input[type=color]{height:40px;padding:3px}
+#printArea{display:none}@media print{body>*:not(#printArea){display:none!important}body,#printArea{display:block;color:black;background:white}#printArea p{break-inside:avoid;border-bottom:1px solid #aaa;padding:8px 0}}
+[hidden]{display:none!important}</style><header><b>OMG!</b><div><small>ELETTRONI E DINTORNI</small><br>OMG Virtual Lab</div></header><dialog id="gate" style="border:0;border-radius:20px;max-width:min(90vw,540px);padding:30px;background:#1d2129;color:white"><h2>OMG! · Diario docente</h2><p>Apri il diario su GitHub. Al primo accesso scegli una frase segreta unica e casuale di almeno 20 caratteri. Conservala separatamente, non si può recuperare.</p>
+<label>Token GitHub · solo per questa sessione<input type="password" id="pat" autocomplete="off"></label><br>
+<label>Frase segreta del diario<input type="password" id="secret" autocomplete="off"></label><br>
+<label id="repeat" hidden>Conferma la nuova frase<input type="password" id="again" autocomplete="off"></label>
+<p id="info" role="status">Il file cifrato sarà pubblico. Evita dati personali degli alunni.</p><button id="unlock">Apri diario</button></dialog><main hidden><h1>Diario di <span>laboratorio.</span></h1><div class="bar"><label>Anno scolastico<select id="year"></select></label><label>Classe<select id="classe"><option>3L</option><option>4L</option><option>4M</option><option>5L</option><option>5M</option></select></label><div class="switch"><button id="lez">Lezioni</button><button id="qua">Quaderno</button><button id="quiz">Autovalutazione</button></div></div><details id="manage" hidden><summary>Gestione diario</summary>
+<div class="bar"><button id="backup">Esporta backup JSON</button><button onclick="el('restore').click()">Ripristina backup</button><input id="restore" type="file" accept=".json" hidden><button id="archive" hidden>Scarica dati di prova</button></div>
+<div class="bar"><button id="copyYear">Copia le lezioni svolte nell’anno successivo</button><button id="printProgram">Programma svolto · Stampa / PDF</button></div>
+<h3>Cassetti</h3><div class="bar"><label>Cassetto<select id="drawerSelect"></select></label><label>Nome<input id="drawerName" maxlength="70"></label><label>Colore<input type="color" id="drawerColor"></label></div>
+<div class="bar"><button id="newDrawer">Crea nuovo</button><button id="editDrawer">Aggiorna selezionato</button><button id="deleteDrawer">Elimina vuoto</button></div></details><details id="share" hidden><summary id="shareTitle">Accesso studenti</summary>
+<p>Chi riceve il link può vedere le lezioni svolte, le consegne di tutti i controlli, i PDF collegati e le autovalutazioni della classe. Il link è inoltrabile.</p>
+<button id="toggleShare">Attiva link di classe</button>
+<div id="liveLinks" hidden>Link di classe<div><input aria-label="Link di classe" readonly id="classLink"><button id="classLinkCopy">Copia</button></div>
+Codice iframe<div><input aria-label="Codice iframe" readonly id="frameCode"><button id="frameCodeCopy">Copia</button></div></div></details>
+<dialog id="quizCode"><h2 id="quizName"></h2><p>Incorpora questo quiz in fondo alla lezione. Chi ha il link vede solo il quiz. Le modifiche salvate aggiornano lo stesso iframe.</p><textarea id="quizEmbed" readonly rows="4"></textarea><button id="copyQuiz">Copia iframe</button> <button onclick="this.closest('dialog').close()">Chiudi</button></dialog><dialog id="material"><form id="materialForm"><h2 id="materialHeading"></h2>
+<label>Cassetto<select id="category"></select></label><label>Titolo<input id="materialTitle" required maxlength="160"></label>
+<label>Link PDF · tutte le classi<input type="url" id="pdfUrl" placeholder="https://drive.google.com/…"></label>
+<p class="muted">Verifica che i ragazzi abbiano accesso al file.</p>
+<label>Link alla lezione<input type="url" id="lessonUrl" placeholder="https://…"></label>
+<details id="questionEditor"><summary id="questionCount">Domande di autovalutazione</summary>
+<label>Incolla le 20 domande<textarea id="bulkText" rows="7" spellcheck="false"></textarea></label>
+<div class="bar"><button type="button" id="importQuiz">Importa domande</button><button type="button" id="copyPrompt">Copia prompt per ChatGPT</button></div>
+<textarea hidden id="promptFallback" readonly rows="6"></textarea><p id="bulkResult" role="status"></p>
+<details id="manual"><summary>Rivedi o modifica le singole domande</summary><div id="questions"></div></details></details>
+<label class="inline"><input type="checkbox" id="publishBank">Attiva il quiz nelle classi che hanno svolto la lezione e genera l’iframe dedicato</label>
+<p id="bankError" role="alert"></p>
+<button type="submit">Salva</button> <button type="button" onclick="this.closest('dialog').close()">Annulla</button></form></dialog>
+<div class="layout"><section class="panel" id="target"><h2 id="heading"></h2><div class="bar"><label id="dateLabel"><span>Data della lezione</span><input type="date" id="day" required></label><button id="preview" hidden>Vista studenti</button></div><div id="events"></div></section><aside class="panel"><h2>Archivio lezioni</h2><button id="newLesson" disabled>＋ Nuova lezione</button><p id="count" class="muted"></p><div id="cards"></div></aside></div><p class="muted" style="margin-top:20px" id="status" role="status">Caricamento del diario online…</p></main><section id="printArea"></section><dialog id="notebookDialog" aria-labelledby="notebookTitle"><form method="dialog"><h3 id="notebookTitle">Aggiungi al quaderno</h3><p id="notebookTopic"></p><label>Data del controllo<input type="date" required id="notebookDay"></label><p><button value="add">Aggiungi</button> <button value="cancel" formnovalidate>Annulla</button></p></form></dialog><dialog id="actualDialog"><h3>Conferma lezione svolta</h3><label>Data effettiva<input type="date" required id="actualDay"></label><p><button id="confirmDone">Conferma</button> <button onclick="this.closest('dialog').close()">Annulla</button></p></dialog><dialog id="sheet" aria-label="Anteprima studenti">
+<div class="bar"><label><span id="studentLabel"></span><select id="studentDate"></select></label>
+<button id="downloadStudent">Scarica tutte le sezioni</button><button id="closeSheet">Chiudi</button></div>
+<iframe id="snapshot" title="Scheda per gli studenti" sandbox="allow-scripts allow-popups allow-popups-to-escape-sandbox"></iframe></dialog><script>
+let drawers={
+  "Arduino": [
+    "Ciao Arduino",
+    "I pin di Arduino",
+    "Tinkercad",
+    "Hello World",
+    "Struttura di uno sketch",
+    "pinMode()",
+    "Monitor seriale",
+    "delay()",
+    "digitalWrite()",
+    "millis()",
+    "Interruttori",
+    "Pull-up e pull-down",
+    "analogIn",
+    "Potenziometro",
+    "HC-SR04",
+    "LM35",
+    "DHT11",
+    "Display LCD",
+    "PWM",
+    "LED RGB",
+    "Buzzer",
+    "I²C"
+  ],
+  "Laboratorio": [
+    "Le misure di base",
+    "Il multimetro",
+    "Il multimetro di laboratorio",
+    "L’oscilloscopio",
+    "L’alimentatore DC",
+    "Generatore di funzioni",
+    "La stazione saldante",
+    "La breadboard",
+    "Connettori",
+    "Supporti e tecniche di montaggio",
+    "Diodi",
+    "Condensatori",
+    "Documentazione di un circuito"
+  ],
+  "Principi e circuiti": [
+    "Le macchine elettriche",
+    "Trasformatore monofase",
+    "Industria 4.0",
+    "Problem solving"
+  ],
+  "PLC": [
+    "Controllo a logica programmata",
+    "Struttura di un PLC",
+    "Linguaggio Ladder",
+    "Primi passi e autoritenuta",
+    "Commenti ed etichette",
+    "Stop e ingresso NC",
+    "Il timer"
+  ],
+  "Robotica": [
+    "ROBOGUIDE",
+    "Movimentazione dell’ARM",
+    "Movimentazione Joint",
+    "Movimentazione World"
+  ]
+};
+const baseCatalog=structuredClone(drawers);
+let catalog=Object.values(drawers).flat();
+const opened=new Set(['Laboratorio']);
+const el=id=>document.getElementById(id);
+const make=(tag,text)=>Object.assign(document.createElement(tag),{textContent:text});
+const today=new Date();today.setMinutes(today.getMinutes()-today.getTimezoneOffset());el('day').value=today.toISOString().slice(0,10);
+let mode='lez',db={},revision=0,dirty=false,saving=false,blocked=false;
+const isoToday=()=>{const d=new Date();d.setMinutes(d.getMinutes()-d.getTimezoneOffset());return d.toISOString().slice(0,10)};
+const schoolYear=d=>Number(d.slice(0,4))-(Number(d.slice(5,7))<9?1:0);
+const currentYear=schoolYear(isoToday());
+const entries=(view=mode)=>db[el('year').value+'-'+el('classe').value+'-'+view]??=[];
+const status=text=>el('status').textContent=text;
+function setupYears(){const years=new Set([currentYear-1,currentYear,currentYear+1,...Object.keys(db).filter(key=>/^\d{4}-/.test(key)).map(k=>Number(k.slice(0,4))).filter(Boolean)]);for(const y of [...years].sort()){el('year').add(new Option(y+' / '+String(y+1).slice(-2),y))}el('year').value=currentYear}
+
+const utf=new TextEncoder(),sub=crypto.subtle,un64=s=>Uint8Array.from(atob(s),x=>x.charCodeAt(0));
+function b64(b){let s='',u=new Uint8Array(b);for(let n=0;n<u.length;n+=8192)s+=String.fromCharCode(...u.subarray(n,n+8192));return btoa(s)}
+const digest=s=>sub.digest('SHA-256',utf.encode(s));
+const viewKey=async s=>sub.importKey('raw',await digest('view:'+s),'AES-GCM',false,['encrypt','decrypt']);
+async function unpack(k,o){return JSON.parse(new TextDecoder().decode(await sub.decrypt({name:'AES-GCM',iv:un64(o.iv)},k,un64(o.body))))}
+
+const api='https://api.github.com/repos/ohmmygod-it/omg-virtual-lab/contents/omg-design-system/OMG-Diario/diario.json';
+let auth,master,salt,sha,timer;
+function github(opts={}){return fetch(api+(opts.method?'':'?ref=main'),{...opts,cache:'no-store',redirect:'error',headers:{Authorization:'Bearer '+auth,Accept:'application/vnd.github+json','Content-Type':'application/json'}})}
+async function pack(key,value){
+ const iv=crypto.getRandomValues(new Uint8Array(12));
+ return {iv:b64(iv),body:b64(await sub.encrypt({name:'AES-GCM',iv},key,utf.encode(JSON.stringify(value))))}
+}
+async function publish(snapshot){
+ const views={};
+ async function addView(token,value){views[b64(await digest('id:'+token))]=await pack(await viewKey(token),value)}
+ for(const [k,t] of Object.entries(snapshot.shares||{}))await addView(t,projectClass(snapshot,k,baseCatalog));
+ for(const [title,m] of Object.entries(snapshot.materials||{}))if(m.token)await addView(m.token,{single:true,banks:[{title,questions:quizQuestions(m)}]});
+ const file={salt,teacher:await pack(master,snapshot),views,version:Date.now()};
+ const bytes=utf.encode(JSON.stringify(file));
+ if(bytes.length>1000000)throw Error('Archivio oltre 1 MB. Esporta un backup e riduci i materiali.');
+ const res=await github({method:'PUT',body:JSON.stringify({sha,branch:'main',message:'Aggiorna diario OMG',content:b64(bytes)})});
+ if([409,422].includes(res.status)){blocked=true;throw Error('Conflitto. Esporta un backup delle modifiche e riapri il diario.')}
+ if(!res.ok)throw Error('GitHub '+res.status+' · Verifica i permessi di scrittura.');
+ sha=(await res.json()).content.sha
+}
+async function flush(){
+ if(saving||blocked||!master)return;
+ saving=true;
+ try{while(dirty){dirty=false;status('Salvataggio su GitHub…');await publish(structuredClone(db))}
+ status('Salvato su GitHub · Pages si aggiorna dopo la pubblicazione')}
+ catch(e){dirty=true;status('Non salvato · '+e.message);if(!blocked){const retry=make('button','Riprova');retry.onclick=flush;el('status').append(retry)}}
+ finally{saving=false}
+}
+function save(){dirty=true;status('Modifiche da salvare…');clearTimeout(timer);timer=setTimeout(flush,2500)}
+window.addEventListener('beforeunload',e=>{if(dirty||saving){e.preventDefault();e.returnValue=''}})
+function start(){
+ const gate=el('gate');gate.oncancel=e=>e.preventDefault();gate.showModal();
+ el('unlock').onclick=async()=>{
+ el('unlock').disabled=true;
+ try{
+ auth=el('pat').value.trim();const pass=el('secret').value;
+ if(!auth||pass.length<20)throw Error('Inserisci il token e almeno 20 caratteri per la frase.');
+ el('info').textContent='Controllo archivio…';
+ const r=await github();let file;
+ if(r.status===404){
+ if(el('repeat').hidden){el('repeat').hidden=false;el('unlock').textContent='Crea diario cifrato';throw Error('Nessun archivio trovato. Per iniziare conferma la frase. Se avevi già dati, verifica prima la repository.')}
+ if(el('again').value!==pass)throw Error('Le frasi non coincidono.');
+ salt=b64(crypto.getRandomValues(new Uint8Array(16)));
+ }else{
+ if(!r.ok)throw Error('GitHub '+r.status+' · Controlla il token.');
+ const obj=await r.json();sha=obj.sha;file=JSON.parse(new TextDecoder().decode(un64(obj.content)));salt=file.salt
+ }
+ const raw=await sub.importKey('raw',utf.encode(pass),'PBKDF2',false,['deriveKey']);
+ master=await sub.deriveKey({name:'PBKDF2',salt:un64(salt),iterations:600000,hash:'SHA-256'},raw,{name:'AES-GCM',length:256},false,['encrypt','decrypt']);
+ if(file){try{db=await unpack(master,file.teacher)}catch{throw Error('Frase errata o archivio danneggiato.')}}else{await publish({});}
+ for(const id of ['pat','secret','again'])el(id).value='';
+ document.querySelector('main').hidden=false;el('manage').hidden=false;el('newLesson').disabled=false;el('share').hidden=false;rebuild();status('Diario cifrato · GitHub');gate.close();
+ }catch(e){el('info').textContent=e.message}
+ finally{el('unlock').disabled=false}
+ }
+}
+function dateText(value){return new Date(value+'T12:00:00').toLocaleDateString('it-IT',{day:'numeric',month:'long',year:'numeric'})}
+function add(title){if(!catalog.includes(title)||!el('day').reportValidity()||entries().some(r=>r.title===title))return;if(schoolYear(el('day').value)!==Number(el('year').value)){alert('Scegli una data compresa nell’anno scolastico selezionato.');return}entries().push({title,date:el('day').value,note:'',actual:''});save();render()}
+function notebookFlag(lesson){
+ const rows=entries('qua');
+ const existing=rows.find(item=>item.title===lesson.title);
+ const label=make('label','');
+ const check=document.createElement('input');
+ check.type='checkbox';
+ check.checked=Boolean(existing);
+ const caption=existing?'Nel quaderno · controllo del '+dateText(existing.date):'Nel quaderno';
+ label.append(check,caption);
+ check.onchange=()=>{
+  check.checked=Boolean(existing);
+  if(existing){
+   if(!window.confirm('Rimuovere «'+lesson.title+'» dal quaderno, inclusa la sua eventuale consegna?'))return;
+   rows.splice(rows.indexOf(existing),1);
+   save();
+   render();
+   return;
+  }
+  const dialog=el('notebookDialog'),picker=el('notebookDay');
+  const year=Number(el('year').value);
+  picker.min=year+'-09-01';
+  picker.max=(year+1)+'-08-31';
+  const lessonDay=lesson.actual||lesson.date;
+  picker.value=rows.map(item=>item.date).filter(day=>day>=lessonDay).sort()[0]||lessonDay;
+  el('notebookTopic').textContent=lesson.title;
+  dialog.returnValue='';
+  dialog.onclose=()=>{
+   if(dialog.returnValue!=='add')return;
+   if(!rows.some(item=>item.title===lesson.title)){
+    rows.push({title:lesson.title,date:picker.value,note:'',actual:''});
+    save();
+   }
+   render();
+  };
+  dialog.showModal();
+ };
+ return label;
+}
+const accents=['#86bdff','#dda0f3','#ffad72','#76dfc6','#ff98b8'];
+function render(){
+ if(!el('year').value)return;
+ updateShare();
+ el('quiz').setAttribute('aria-pressed',mode==='quiz');
+ const journal=mode==='qua',rows=entries(),remaining=catalog.filter(t=>!rows.some(r=>r.title===t));el('lez').setAttribute('aria-pressed',!journal);el('qua').setAttribute('aria-pressed',journal);el('heading').textContent=(journal?'Quaderno':'Timeline lezioni')+' · '+el('classe').value;el('dateLabel').firstElementChild.textContent=journal?'Data del controllo':'Data della lezione';el('preview').hidden=false;el('count').textContent=remaining.length+' di '+catalog.length+' disponibili · Seleziona una scheda per aggiungerla.';if(mode==='quiz'){
+ el('heading').textContent='Autovalutazione · '+el('classe').value;
+ el('dateLabel').firstElementChild.textContent='Data attività';
+ }
+ const cards=el('cards'),list=el('events');cards.replaceChildren();list.replaceChildren();
+for(const [name,titles] of Object.entries(drawers)){
+ const drawer=document.createElement('details'),summary=make('summary',name),grid=make('div','');
+ const available=titles.filter(title=>remaining.includes(title));
+ summary.append(make('span',available.length+' / '+titles.length));
+ drawer.style.setProperty('--accent',db.colors?.[name]||accents[Object.keys(drawers).indexOf(name)]||'#86bdff');
+ drawer.open=opened.has(name);
+ drawer.ontoggle=()=>{if(drawer.isConnected){if(drawer.open)opened.add(name);else opened.delete(name)}};
+ grid.className='grid';
+ for(const title of available){
+  const tile=make('button','');tile.className='tile';tile.draggable=true;
+  tile.addEventListener('dragstart',e=>e.dataTransfer.setData('text/plain',title));
+  tile.onclick=()=>add(title);tile.append(make('small','＋'),make('strong',title));const brick=make('div','');brick.className='brick';
+  brick.style.backgroundColor=db.colors?.[name]||['#276bb2','#8a429b','#a84e13','#147764','#ac375f'][Object.keys(drawers).indexOf(name)];
+  const pdf=make('button',db.materials?.[title]?.token?'Scheda · 20 domande':'Scheda lezione');
+  pdf.className='editPdf';pdf.onclick=()=>material(title);brick.append(tile,pdf);grid.append(brick);
+ }
+ drawer.append(summary,grid);cards.append(drawer);
+}
+if(mode==='quiz'){
+ if(!rows.length)list.append(make('p','Scegli una lezione e aggiungi una domanda di ripasso o un link al quiz.'));
+ for(const row of [...rows].sort((a,b)=>a.date.localeCompare(b.date)))quizCard(row,rows,list);
+ return;
+}
+if(!rows.length){const p=make('p',journal?'Scegli la data del controllo e aggiungi gli argomenti da preparare.':'Scegli la data e aggiungi la prima lezione da un cassetto.');p.className='empty';list.append(p)}
+const groups=journal?[['',rows]]:[['Da svolgere',rows.filter(r=>!r.actual)],['Svolte',rows.filter(r=>r.actual)]];
+for(const [label,items] of groups){if(!items.length)continue;if(label)list.append(make('h3',label+' · '+items.length));for(const r of [...items].sort((a,b)=>(a.actual||a.date).localeCompare(b.actual||b.date))){const box=make('div','');box.style.setProperty('--accent',accents[Object.values(drawers).findIndex(titles=>titles.includes(r.title))]||'#7ce1c4');
+ box.className='event '+(journal?'':r.actual?'done':'planned');box.append(make('small',(journal?'Controllo del ':r.actual?'Svolta il ':'Prevista il ')+dateText(r.actual||r.date)+(!journal&&!r.actual&&r.date<isoToday()?' · Da riprogrammare o confermare':'')));if(!journal){const label=make('label',''),check=document.createElement('input');check.type='checkbox';check.checked=!!r.actual;label.append(check,'Svolta');check.onchange=()=>{if(!check.checked){r.actual='';save();render();return}const picker=el('actualDay');picker.min=el('year').value+'-09-01';picker.max=[isoToday(),(Number(el('year').value)+1)+'-08-31'].sort()[0];picker.value=isoToday()<picker.min?'':(r.date<=picker.max?r.date:picker.max);check.checked=false;el('confirmDone').onclick=()=>{if(!picker.reportValidity())return;r.actual=picker.value;el('actualDialog').close();save();render()};el('actualDialog').showModal()};box.append(label);if(r.actual&&r.date!==r.actual)box.append(make('small','Prevista il '+dateText(r.date)));if(!r.actual){const edit=make('input','');edit.type='date';edit.value=r.date;edit.min=el('year').value+'-09-01';edit.max=(Number(el('year').value)+1)+'-08-31';edit.required=true;edit.setAttribute('aria-label','Riprogramma '+r.title);edit.onchange=()=>{if(edit.reportValidity()){r.date=edit.value;save();render()}};box.append(edit)}box.append(subjectsFor(r),notebookFlag(r))}const note=make('textarea','');note.className='note';note.rows=1;note.value=r.note;note.placeholder=journal?'Consegna per il quaderno':'Nota privata';note.setAttribute('aria-label',note.placeholder+' · '+r.title);note.oninput=()=>{r.note=note.value;save()};const remove=make('button','Rimetti nel cassetto');remove.onclick=()=>{rows.splice(rows.indexOf(r),1);save();render()};const pdfButton=make('button','Scheda lezione');pdfButton.onclick=()=>material(r.title);
+ if(r.previous)box.append(make('small','Anno precedente · '+dateText(r.previous)));box.prepend(make('strong',r.title));box.append(pdfButton,note,remove);list.append(box)}}}
+for(const key of ['lez','qua','quiz'])el(key).onclick=()=>{mode=key;render()};el('year').onchange=()=>{const y=el('year').value;el('day').value=Number(y)===currentYear?isoToday():y+'-09-01';render()};el('classe').onchange=render;el('target').ondragover=e=>e.preventDefault();el('target').ondrop=e=>{e.preventDefault();add(e.dataTransfer.getData('text/plain'))};
+function safeLink(value){
+ try{const u=new URL(value);return u.protocol==='https:'&&!u.username&&!u.password?u.href:''}catch{return ''}
+}
+function quizQuestions(sheet){
+ if(!sheet?.token||sheet.questions?.length!==20)return [];
+ return sheet.questions.map(({prompt,options,answer})=>({prompt,options,answer}));
+}
+function projectClass(db,key,base){
+ const [year,classe]=key.split('-');
+ const groups={...(db.catalog||base)};
+ for(const lesson of db.extra||[])groups[lesson.category]=[...(groups[lesson.category]||[]),lesson.title];
+ function card(row){
+  const category=Object.keys(groups).find(name=>groups[name].includes(row.title))||'Laboratorio';
+  const lesson=(db[key+'-lez']||[]).find(item=>item.title===row.title);
+  const subjects=(lesson?.subjects||[]).filter(s=>s==='TPS'||s==='Sistemi');
+  return {title:row.title,category,color:db.colors?.[category],subjects,url:safeLink(db.materials?.[row.title]?.url),date:row.actual||row.date,link:safeLink(db.pdf?.[row.title])};
+ }
+ const sort=(a,b)=>a.date.localeCompare(b.date);
+ const lez=(db[key+'-lez']||[]).filter(r=>r.actual).map(card).sort(sort);
+ const qua=(db[key+'-qua']||[]).map(r=>({...card(r),date:r.date,detail:r.note||''})).sort(sort);
+ const quiz=(db[key+'-quiz']||[]).map(r=>({...card(r),link:safeLink(r.link),detail:r.note||''})).sort(sort);
+ const banks=lez.filter(row=>db.materials?.[row.title]?.token).map(row=>({...row,questions:quizQuestions(db.materials[row.title])}));
+ return {banks,year:year+' / '+String(+year+1).slice(-2),classe,lez,qua,quiz};
+}
+
+const studentTemplate="\u003c!doctype html>\u003chtml lang=\"it\">\u003cmeta charset=\"utf-8\">\u003cmeta name=\"robots\" content=\"noindex,nofollow\">\u003cmeta name=\"viewport\" content=\"width=device-width,initial-scale=1\">\u003cmeta name=\"referrer\" content=\"no-referrer\">\u003ctitle>OMG! \u00b7 Percorso di classe\u003c/title>\n\u003cstyle>\n*{box-sizing:border-box}body{margin:0;background:#14161a;color:#fafafa;font:16px/1.45 \"Inter\",system-ui,sans-serif}\nmain{max-width:980px;margin:auto;padding:clamp(16px,4vw,36px)}header,footer,.row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}\nheader{padding-bottom:18px;border-bottom:1px solid #393d46;font-weight:650}b{color:#ffda66}header span:last-child,small{color:#c3c9d4}\nh1{font-size:clamp(28px,5vw,43px);line-height:1.08;letter-spacing:-.04em;margin:26px 0 22px}\nnav{display:flex;gap:4px;padding:4px;border-radius:13px;background:#282c33}button,select,a{font:inherit;color:inherit;cursor:pointer;border:0;border-radius:9px;padding:10px 12px;background:#30343c}\nnav button{flex:1;background:none;color:#ccd1d9;font-weight:600;font-size:clamp(12px,2vw,16px);padding:11px 3px}\nnav button[aria-pressed=true]{background:#ffda66;color:#191c22}\n.row{margin:22px 0 14px}h2{font-size:18px;margin:0}section{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}\narticle{border-radius:14px;padding:17px 18px;display:flex;flex-direction:column;align-items:flex-start;gap:9px;overflow-wrap:anywhere;box-shadow:inset 0 1px #ffffff30,inset 0 -4px #0002;break-inside:avoid}\narticle small{color:white;font-weight:550;font-size:13px}article .row{margin:0;width:100%}strong{font-size:21px;line-height:1.2;letter-spacing:-.02em}p{white-space:pre-wrap;margin:0}\n.actions{margin-top:auto;display:flex;gap:6px;flex-wrap:wrap;padding-top:6px;align-items:center}\na,label{font-size:14px;font-weight:600;display:inline-flex;align-items:center;gap:6px;text-decoration:none;padding:7px 10px;background:#10162544;border-radius:8px;cursor:pointer}\na:hover,label:hover{background:#12152177}input{width:17px;height:17px;accent-color:#17212c;margin:0}article:has(input:checked){box-shadow:inset 0 0 0 2px #fff9}\nfooter{padding:14px 16px;margin-top:18px;background:#272b32;border-radius:12px}progress{max-width:100%;accent-color:#7edab7}footer[hidden]{display:none}\n@media(max-width:600px){section{grid-template-columns:1fr}nav button{letter-spacing:-.03em}main{padding:12px}header{font-size:14px}}\n@media print{body{print-color-adjust:exact;-webkit-print-color-adjust:exact}footer{display:none}}\n[hidden]{display:none!important}.options{display:grid;gap:12px;margin:22px 0}\n.options button{text-align:left;padding:16px;white-space:pre-wrap;overflow-wrap:anywhere}\n.options button:hover:enabled{background:#465565}.options button.right{background:#17705b}.options button.wrong{background:#92364a}\n.primary,#launch{background:#ffda66;color:#13151a;font-weight:650;margin:14px 8px 14px 0}\n#test h2{font-size:clamp(20px,3vw,26px);margin-top:12px;white-space:pre-wrap;overflow-wrap:anywhere}\n#test{max-width:760px;margin:auto}#test h1{overflow-wrap:anywhere}#subject{max-width:100%}\n\u003c/style>\n\u003cmain>\u003cheader>\u003cspan>\u003cb>OMG!\u003c/b> Virtual Lab\u003c/span>\u003cspan id=\"year\">\u003c/span>\u003c/header>\u003cdiv id=\"course\">\u003ch1 id=\"title\">Percorso di classe\u003c/h1>\n\u003cnav aria-label=\"Percorso\">\u003cbutton id=\"lez\">Lezioni\u003c/button>\u003cbutton id=\"qua\">Quaderno\u003c/button>\u003cbutton id=\"quiz\">Autovalutazione\u003c/button>\u003c/nav>\n\u003cdiv class=\"row\">\u003ch2 id=\"heading\">\u003c/h2>\u003cselect aria-label=\"Materia\" id=\"subject\">\u003coption value=\"\">Tutte le materie\u003c/option>\u003coption>TPS\u003c/option>\u003coption>Sistemi\u003c/option>\u003c/select>\u003cselect aria-label=\"Data\" id=\"dates\">\u003c/select>\u003c/div>\u003cbutton id=\"launch\" hidden>\u003c/button>\u003csection id=\"blocks\">\u003c/section>\n\u003cfooter hidden>\u003coutput aria-live=\"polite\">\u003c/output>\u003cprogress>\u003c/progress>\u003c/footer>\u003c/div>\u003cdiv id=\"test\" hidden>\u003c/div>\u003cp id=\"message\" role=\"status\">\u003c/p>\u003c/main>\n\u003cscript>\nlet data=/*DATA*/null,tab=/*TAB*/'lez',selected=/*DATE*/'',version=-1;\nconst checked=new Set(),el=id=>document.getElementById(id);\nconst colors={'Arduino':'#2868b5','Laboratorio':'#8c429f','Principi e circuiti':'#aa5014','PLC':'#147864','Robotica':'#af3763'};\nfunction dateText(date){return new Date(date+'T12:00:00').toLocaleDateString('it-IT',{day:'numeric',month:'long',year:'numeric'})}\nfunction append(parent,tag,text){const node=document.createElement(tag);node.textContent=text;parent.append(node);return node}\nfunction update(){\n const boxes=document.querySelectorAll('article input:not(.choose)');\n const count=[...boxes].filter(box=>box.checked).length;\n document.querySelector('footer').hidden=!boxes.length;\n const bar=document.querySelector('progress');bar.max=boxes.length||1;bar.value=count;\n document.querySelector('output').textContent=(tab==='qua'?'Attivit\u00e0 completate':tab==='quiz'?'Argomenti che conosco':'Argomenti ripassati')+' \u00b7 '+count+' di '+boxes.length;\n}\nconst chosen=new Set();\nlet running=false;\nfunction shuffle(list){\n const copy=[...list];\n for(let i=copy.length-1;i>0;i--){\n  const j=Math.floor(Math.random()*(i+1));\n  [copy[i],copy[j]]=[copy[j],copy[i]];\n }\n return copy;\n}\nfunction buildTest(banks){\n const pools=shuffle(banks).map(bank=>shuffle(bank.questions).map(q=>({...q,title:bank.title})));\n const questions=[];\n const length=Math.max(20,banks.length);\n while(questions.length\u003clength&&pools.some(pool=>pool.length)){\n  for(const pool of pools){\n   if(pool.length)questions.push(pool.pop());\n   if(questions.length===length)break;\n  }\n }\n return shuffle(questions);\n}\nfunction button(parent,text,action){\n const node=append(parent,'button',text);node.onclick=action;return node;\n}\nfunction selectBank(parent,bank){\n const label=append(parent,'label',''),box=append(label,'input','');\n box.className='choose';box.type='checkbox';box.checked=chosen.has(bank.title);label.append(' Includi nel quiz');\n box.onchange=()=>{\n  if(box.checked)chosen.add(bank.title);else chosen.delete(bank.title);\n  updateLaunch();\n };\n}\nfunction activeBanks(){\n return (data.banks||[]).filter(bank=>chosen.has(bank.title)&&matches(bank)&&bank.date\u003c=el('dates').value);\n}\nfunction updateLaunch(){\n const banks=activeBanks();\n el('launch').hidden=!banks.length||tab==='qua';\n el('launch').textContent='Avvia quiz \u00b7 '+banks.length+(banks.length===1?' lezione':' lezioni')+' \u00b7 '+Math.max(20,banks.length)+' domande';\n el('launch').onclick=()=>startTest(banks);\n}\nfunction startTest(banks){\n const questions=buildTest(banks);\n if(!questions.length)return;\n running=true;\n const panel=el('test');\n el('course').hidden=true;panel.hidden=false;\n let index=0,correct=0;\n const stats=new Map();\n function leave(){\n  running=false;panel.hidden=true;\n  if(data.single)singleView();else{el('course').hidden=false;render()}\n }\n function next(){\n  panel.replaceChildren();\n  const question=questions[index];\n  const top=append(panel,'div','');top.className='row';\n  append(top,'small','Domanda '+(index+1)+' di '+questions.length);\n  button(top,'Esci',leave);\n  append(panel,'b',question.title);append(panel,'h2',question.prompt);\n  const options=append(panel,'div','');options.className='options';\n  const feedback=append(panel,'p','');feedback.setAttribute('role','status');\n  for(const position of shuffle([0,1,2])){\n   const option=button(options,question.options[position],()=>{\n    for(const node of options.children)node.disabled=true;\n    const ok=position===question.answer;\n    const result=stats.get(question.title)||{ok:0,total:0};\n    result.total++;if(ok){result.ok++;correct++}\n    stats.set(question.title,result);\n    option.className=ok?'right':'wrong';\n    feedback.textContent=ok?'Risposta corretta.':'La risposta corretta \u00e8 \u00ab'+question.options[question.answer]+'\u00bb.';\n    const more=++index\u003cquestions.length;\n    button(panel,more?'Prossima domanda':'Mostra risultato',more?next:finish).className='primary';\n   });\n  }\n }\n function finish(){\n  panel.replaceChildren();\n  const score=Math.max(1,Math.round(100*correct/questions.length)/10);\n  append(panel,'h1',score.toLocaleString('it-IT')+' / 10');\n  append(panel,'p',correct+' risposte corrette su '+questions.length);\n  for(const [name,result] of stats){\n   const line=append(panel,'div','');line.className='row';\n   append(line,'strong',name);append(line,'span',result.ok+' / '+result.total);\n  }\n  button(panel,'Riprova',()=>startTest(banks)).className='primary';\n  button(panel,'Chiudi',leave);\n }\n next();\n}\nfunction singleView(){\n el('course').hidden=true;el('test').hidden=false;\n el('test').replaceChildren();el('year').textContent='Autovalutazione';\n append(el('test'),'h1',data.banks[0].title);\n button(el('test'),'Inizia \u00b7 20 domande',()=>startTest(data.banks)).className='primary';\n}\nfunction matches(item){\n const subject=el('subject').value;\n return !subject||item.subjects?.includes(subject);\n}\nel('subject').onchange=()=>{selected='';render()};\nfunction render(){\n if(running)return;\n if(data.single){singleView();return}\n el('year').textContent='A.S. '+data.year;el('title').textContent='Classe '+data.classe;\n for(const id of ['lez','qua','quiz'])el(id).setAttribute('aria-pressed',id===tab);\n const journal=tab==='qua',rows=(tab==='quiz'?[...(data.banks||[]),...data.quiz]:data[tab]).filter(matches).sort((a,b)=>a.date.localeCompare(b.date)),dates=[...new Set(rows.map(r=>r.date))].sort();\n const today=new Date().toLocaleDateString('sv-SE',{timeZone:'Europe/Rome'});\n const current=dates.includes(selected)?selected:(journal?dates.find(d=>d>=today):null)||dates.at(-1);\n el('dates').replaceChildren(...dates.map(day=>new Option((journal?'Controllo del ':'Fino al ')+dateText(day),day)));\n el('dates').hidden=!dates.length;el('dates').value=current||'';\n el('heading').textContent=journal?'Da preparare sul quaderno':tab==='quiz'?'Mettiti alla prova':'Lezioni svolte';\n const list=el('blocks');list.replaceChildren();\n for(const item of rows.filter(r=>journal?r.date===current:r.date\u003c=current)){\n  const card=append(list,'article','');card.style.backgroundColor=colors[item.category]||'#405780';\n  const row=append(card,'div','');row.className='row';append(row,'small',[item.category,...(item.subjects||[])].join(' \u00b7 '));\n  if(!journal)append(row,'small',dateText(item.date));\n  append(card,'strong',item.title);\n  if(item.detail)append(card,'p',item.detail);\n  const actions=append(card,'div','');actions.className='actions';\n  if(item.url&&tab!=='quiz'){\n   const lesson=append(actions,'a','Lezione \u2197');lesson.href=item.url;lesson.target='_blank';lesson.rel='noopener noreferrer';\n  }\n  const bank=data.banks?.find(bank=>bank.title===item.title);\n  if(bank&&(tab==='lez'||item.questions)){\n   selectBank(actions,bank);\n   button(actions,'Quiz singolo',()=>startTest([bank]));\n  }\n  if(item.link&&!item.questions){const a=append(actions,'a',tab==='quiz'?'Apri quiz \u2197':'Apri PDF \u2197');a.href=item.link;a.target='_blank';a.rel='noopener noreferrer'}\n  const label=append(actions,'label',''),box=append(label,'input','');box.type='checkbox';\n  const key=JSON.stringify([tab,item.title,item.date]);box.checked=checked.has(key);\n  box.onchange=()=>{if(box.checked)checked.add(key);else checked.delete(key);update()};\n  label.append(journal?'Fatto':tab==='quiz'?'Lo so spiegare':'Ripassato');\n }\n if(!list.children.length)append(list,'p',journal?'Nessuna consegna per ora.':tab==='quiz'?'Nessuna attivit\u00e0 di autovalutazione per ora.':'Nessuna lezione svolta per ora.');\n update();updateLaunch();\n}\nfor(const id of ['lez','qua','quiz'])el(id).onclick=()=>{if(data){tab=id;selected='';render()}};\nel('dates').onchange=event=>{selected=event.target.value;render()};\n\nconst utf=new TextEncoder(),sub=crypto.subtle,un64=s=>Uint8Array.from(atob(s),x=>x.charCodeAt(0));\nfunction b64(b){let s='',u=new Uint8Array(b);for(let n=0;n\u003cu.length;n+=8192)s+=String.fromCharCode(...u.subarray(n,n+8192));return btoa(s)}\nconst digest=s=>sub.digest('SHA-256',utf.encode(s));\nconst viewKey=async s=>sub.importKey('raw',await digest('view:'+s),'AES-GCM',false,['encrypt','decrypt']);\nasync function unpack(k,o){return JSON.parse(new TextDecoder().decode(await sub.decrypt({name:'AES-GCM',iv:un64(o.iv)},k,un64(o.body))))}\n\nwindow.addEventListener('hashchange',()=>location.reload());\nasync function refresh(){\n try{\n const token=location.hash.slice(1);\n const r=await fetch('./diario.json',{cache:'no-store'});\n if(!r.ok)throw Error();\n const file=await r.json(),entry=file.views[b64(await digest('id:'+token))];\n if(!entry){document.querySelector('main').textContent='Link incompleto o disattivato. Apri il collegamento da Classroom.';return}\n if(!el('message'))return;\n el('message').textContent='';\n if(version!==file.version&&!running){data=await unpack(await viewKey(token),entry);version=file.version;render()}\n }catch{if(el('message'))el('message').textContent='Percorso non disponibile. Riprovo tra poco.'}\n}\nif(data)render();else{refresh();setInterval(()=>{if(!document.hidden&&el('message'))refresh()},30000);document.addEventListener('visibilitychange',()=>{if(!document.hidden&&el('message'))refresh()})}\n\u003c/script>\u003c/html>\n";
+const classKey=()=>el('year').value+'-'+el('classe').value;
+const studentHost=new URL('studente.html',location.href).href+'#';
+function updateShare(){
+ const token=db.shares?.[classKey()];
+ const active=Boolean(token);
+ el('shareTitle').textContent='Accesso studenti · '+el('classe').value+' · '+el('year').selectedOptions[0].textContent;
+ el('toggleShare').textContent=active?'Revoca link':'Attiva link di classe';
+ el('liveLinks').hidden=!active;
+ if(!active)return;
+ const url=studentHost+token;
+ el('classLink').value=url;
+ el('frameCode').value='<iframe title="OMG · '+el('classe').value+'" src="'+url+'" width="100%" height="820" style="border:0;border-radius:16px" loading="lazy"></iframe>';
+}
+el('toggleShare').onclick=()=>{
+ const key=classKey();
+ db.shares??={};
+ if(db.shares[key]){
+  if(!confirm('Disattivare il link e gli iframe di questa classe?'))return;
+  delete db.shares[key];
+ }else db.shares[key]=crypto.randomUUID();
+ updateShare();save();
+};
+for(const id of ['classLink','frameCode']){
+ const button=el(id+'Copy');
+ button.onclick=async()=>{
+  const text=el(id);text.select();
+  try{await navigator.clipboard.writeText(text.value);button.textContent='Copiato'}
+  catch{button.textContent='Copia la selezione'}
+  setTimeout(()=>button.textContent='Copia',1800);
+ };
+}
+function subjectsFor(row){
+ const group=make('fieldset','');
+ group.className='subjects';
+ group.append(make('legend','Materia · '+el('classe').value));
+ for(const name of ['TPS','Sistemi']){
+  const label=make('label',''),box=document.createElement('input');
+  box.type='checkbox';box.checked=(row.subjects||[]).includes(name);
+  box.onchange=()=>{
+   row.subjects=[...group.querySelectorAll('input:checked')].map(input=>input.value);
+   save();
+  };
+  box.value=name;label.append(box,name);group.append(label);
+ }
+ return group;
+}
+function parseQuiz(text){
+ const lines=text.split(/\r?\n/).map(line=>line.trim().replace(/^[-•]\s+/,'').replace(/\*\*/g,'')).filter(line=>line&&!line.startsWith('```'));
+ const result=[],seen=new Set();
+ let i=0;
+ while(i<lines.length){
+  const n=result.length+1;
+  const fail=message=>{throw new Error('Domanda '+n+' — '+message)};
+  const match=lines[i++].match(/^(?:Domanda\s*)?(\d+)\s*[.):\-]\s*(.+)$/i);
+  if(!match||Number(match[1])!==n)fail('controlla la numerazione e il testo.');
+  const prompt=match[2].trim();
+  if(!prompt||prompt.length>600)fail('scrivi un testo di massimo 600 caratteri.');
+  const key=prompt.toLowerCase().replace(/\s+/g,' ');
+  if(seen.has(key))fail('testo già presente.');
+  seen.add(key);
+  const options=[];
+  for(const letter of ['A','B','C']){
+   const option=lines[i]?.match(/^([ABC])\s*[.):\-]\s*(.+)$/i);
+   if(!option||option[1].toUpperCase()!==letter)fail('controlla la risposta '+letter+'.');
+   if(option[2].length>260)fail('la risposta '+letter+' supera 260 caratteri.');
+   options.push(option[2].trim());i++;
+  }
+  if(new Set(options.map(s=>s.toLowerCase())).size!==3)fail('le tre risposte devono essere diverse.');
+  const solution=lines[i++]?.match(/^(?:risposta(?:\s+(?:corretta|esatta))?|corretta|soluzione)\s*[:=\-]\s*([ABC])[.)]?$/i);
+  if(!solution)fail('indica la soluzione, per esempio “Corretta: B”.');
+  result.push({prompt,options,answer:'ABC'.indexOf(solution[1].toUpperCase())});
+ }
+ if(result.length!==20)throw new Error('Ho trovato '+result.length+' domande. Ne servono 20.');
+ return result;
+}
+const sampleQuiz='1. Quale funzione legge un ingresso digitale?\nA) digitalWrite()\nB) digitalRead()\nC) analogWrite()\nCorretta: B';
+el('bulkText').placeholder=sampleQuiz;
+el('copyPrompt').onclick=async()=>{
+ const title=el('materialTitle').value.trim()||'[titolo della lezione]';
+ const prompt='Genera 20 domande di autovalutazione per studenti delle superiori sulla lezione «'+title+'». Usa il materiale che ti fornisco. Alterna teoria, applicazioni e interpretazione di esempi. Per ciascuna domanda scrivi tre risposte diverse e plausibili, una sola corretta. Distribuisci le soluzioni tra A, B e C. Restituisci solo testo semplice numerato da 1 a 20, cinque righe per domanda e una riga vuota tra le domande. Massimo 600 caratteri per domanda e 260 per risposta. Segui questo formato, sostituendo l’esempio con contenuti della lezione.\n\n'+sampleQuiz+'\n\nMateriale della lezione:\n';
+ try{await navigator.clipboard.writeText(prompt);el('bulkResult').textContent='Prompt copiato. Incollalo nella chat e aggiungi il materiale della lezione.'}
+ catch{el('promptFallback').hidden=false;el('promptFallback').value=prompt;el('promptFallback').select()}
+};
+el('bulkText').oninput=()=>{el('bulkResult').textContent='';el('bankError').textContent=''};
+el('importQuiz').onclick=()=>{
+ const output=el('bulkResult');
+ try{
+  const questions=parseQuiz(el('bulkText').value);
+  if(questionRows().some(q=>q.prompt||q.options.some(Boolean)||q.answer>=0)&&!confirm('Sostituire le domande nella scheda? Per rendere definitiva la modifica premi Salva.'))return;
+  fillQuestions(questions);
+  el('bulkText').value='';
+  output.textContent='20 domande importate. Puoi rivederle qui sotto prima di salvare.';
+ }catch(error){output.textContent=error.message}
+};
+function questionRows(){
+ return [...el('questions').children].map(block=>{
+  const [prompt,...options]=block.querySelectorAll('textarea,input');
+  return {prompt:prompt.value.trim(),options:options.map(field=>field.value.trim()),answer:Number(block.querySelector('select').value)};
+ });
+}
+function ready(q){
+ return q.prompt&&q.options.every(Boolean)&&new Set(q.options.map(s=>s.toLowerCase())).size===3&&q.answer>=0;
+}
+function updateCount(){
+ el('questionCount').textContent='Autovalutazione · '+questionRows().filter(ready).length+' / 20 complete';
+ el('bankError').textContent='';
+}
+function loadBank(title){
+ const sheet=db.materials?.[title]||{};
+ el('lessonUrl').value=sheet.url||'';
+ el('lessonUrl').setCustomValidity('');
+ el('questionEditor').open=false;
+ el('publishBank').checked=!!sheet.token;
+ el('manual').open=false;
+ el('bulkText').value='';
+ el('promptFallback').hidden=true;
+ el('bulkResult').textContent='';
+ fillQuestions(sheet.questions||[]);
+}
+function fillQuestions(questions){
+ const root=el('questions');root.replaceChildren();
+ for(let i=0;i<20;i++){
+  const q=questions[i];
+  const block=make('fieldset','');block.append(make('legend','Domanda '+(i+1)));
+  const prompt=document.createElement('textarea');prompt.placeholder='Testo della domanda';prompt.maxLength=600;prompt.value=q?.prompt||'';block.append(prompt);
+  for(const [index,letter] of ['A','B','C'].entries()){
+   const input=document.createElement('input');input.placeholder='Risposta '+letter;input.maxLength=260;
+   input.value=q?.options[index]||'';block.append(input);
+  }
+  const answer=document.createElement('select');
+  answer.add(new Option('Risposta corretta…','-1'));
+  ['A','B','C'].forEach((letter,j)=>answer.add(new Option('Corretta · '+letter,j)));
+  answer.value=String(q?.answer??-1);block.append(answer);root.append(block);
+ }
+ root.oninput=updateCount;updateCount();
+}
+el('lessonUrl').oninput=()=>el('lessonUrl').setCustomValidity('');
+function showQuizCode(title,token){
+ const url=studentHost+token;
+ el('quizEmbed').value='<iframe title="Quiz di autovalutazione" src="'+url+'" width="100%" height="740" style="border:0;border-radius:16px" loading="lazy"></iframe>';
+ el('quizName').textContent=title;
+ el('quizCode').showModal();
+}
+el('copyQuiz').onclick=async()=>{
+ el('quizEmbed').select();
+ try{await navigator.clipboard.writeText(el('quizEmbed').value);el('copyQuiz').textContent='Copiato'}
+ catch{el('copyQuiz').textContent='Copia la selezione'}
+ setTimeout(()=>el('copyQuiz').textContent='Copia iframe',1800);
+};
+function material(title=''){
+ const editing=Boolean(title);
+ el('materialTitle').value=title;
+ el('materialTitle').dataset.original=title;
+ el('category').disabled=false;
+ el('category').value=Object.keys(drawers).find(name=>drawers[name].includes(title))||Object.keys(drawers)[0];
+ el('pdfUrl').value=db.pdf?.[title]||'';
+ el('materialHeading').textContent=editing?'Scheda lezione':'Nuova lezione';
+ el('materialTitle').setCustomValidity('');
+ el('pdfUrl').setCustomValidity('');
+ loadBank(title);el('material').showModal();el('material').scrollTop=0;
+}
+el('newLesson').onclick=()=>material();
+el('category').replaceChildren(...Object.keys(drawers).map(name=>new Option(name,name)));
+for(const id of ['pdfUrl','materialTitle'])el(id).oninput=()=>el(id).setCustomValidity('');
+el('materialForm').onsubmit=event=>{
+ event.preventDefault();
+ const field=el('materialTitle'),title=field.value.trim(),url=el('pdfUrl'),category=el('category').value;
+ const original=field.dataset.original;
+ if(!title||catalog.some(t=>t!==original&&t.toLowerCase()===title.toLowerCase())||Object.hasOwn(Object.prototype,title)){
+  field.setCustomValidity('Inserisci un titolo nuovo.');field.reportValidity();return;
+ }
+ if(url.value&&!safeLink(url.value)){url.setCustomValidity('Inserisci un link HTTPS valido.');url.reportValidity();return}
+ const lessonUrl=el('lessonUrl');
+ if(lessonUrl.value&&!safeLink(lessonUrl.value)){lessonUrl.setCustomValidity('Usa un link HTTPS valido.');lessonUrl.reportValidity();return}
+ if(el('bulkText').value.trim()){
+  el('questionEditor').open=true;el('bulkText').focus();
+  el('bulkResult').textContent='Premi Importa domande oppure svuota il testo prima di salvare.';return;
+ }
+ const questions=questionRows(),active=el('publishBank').checked;
+ if(active&&(!questions.every(ready)||new Set(questions.map(q=>q.prompt.toLowerCase())).size!==20)){
+  el('bankError').textContent='Per attivare il quiz completa 20 domande diverse. Per salvare la bozza togli la spunta.';return;
+ }
+ const previous=db.materials?.[original]?.token;
+ if(previous&&!active&&!confirm('Disattivare il quiz e il suo iframe? Le domande resteranno in bozza.'))return;
+ const token=active?(previous||crypto.randomUUID()):'';
+ const prior=Object.keys(drawers).find(name=>drawers[name].includes(original));
+ if(original&&original!==title)renameReferences(original,title);
+ if(prior===category)drawers[prior][drawers[prior].indexOf(original)]=title;
+ else{
+  if(prior)drawers[prior]=drawers[prior].filter(t=>t!==original);
+  drawers[category].push(title);
+ }
+ persistCatalog();
+ db.materials??={};db.materials[title]={url:safeLink(lessonUrl.value),questions,token};
+ if(token||previous)db.shares??={};
+ db.pdf??={};db.pdf[title]=safeLink(url.value);
+ opened.add(category);el('material').close();save();render();if(token)showQuizCode(title,token);
+};
+function quizCard(row,rows,list){
+ const box=make('div','');
+ const categoryIndex=Object.values(drawers).findIndex(titles=>titles.includes(row.title));
+ box.style.setProperty('--accent',accents[categoryIndex]||'#7ce1c4');
+ box.className='event';
+ const edit=make('button','Scheda lezione');edit.onclick=()=>material(row.title);box.append(edit);const link=document.createElement('input');link.type='url';link.placeholder='Link HTTPS al quiz (facoltativo)';link.value=row.link||'';link.className='note';link.setAttribute('aria-label','Link quiz '+row.title);
+ link.oninput=()=>link.setCustomValidity('');
+ link.onchange=()=>{
+  if(link.value&&!safeLink(link.value)){link.setCustomValidity('Inserisci un link HTTPS valido.');link.reportValidity();return}
+  row.link=safeLink(link.value);save();
+ };
+ const note=make('textarea','');note.className='note';note.placeholder='Domanda o obiettivo di ripasso';note.value=row.note||'';
+ note.oninput=()=>{row.note=note.value;save()};
+ const remove=make('button','Rimetti nel cassetto');
+ remove.onclick=()=>{rows.splice(rows.indexOf(row),1);save();render()};
+ box.append(make('small',dateText(row.date)),make('strong',row.title),note,link,remove);list.append(box);
+}
+function showStudentPage(){
+ const data=projectClass(db,classKey(),baseCatalog);
+ const day=el('studentDate').value;
+ const payload=JSON.stringify(data).replaceAll('<','\\u003c');
+ const page=studentTemplate.replace("/*TAB*/'lez'",JSON.stringify(mode)).replace("/*DATE*/''",JSON.stringify(day)).replace('/*DATA*/null',()=>payload);
+ el('snapshot').srcdoc=page;
+ el('downloadStudent').onclick=()=>{
+  const link=document.createElement('a');
+  link.href=URL.createObjectURL(new Blob([page],{type:'text/html;charset=utf-8'}));
+  link.download='OMG-'+data.classe+'-Percorso.html';link.click();
+  setTimeout(()=>URL.revokeObjectURL(link.href),30000);
+ };
+}
+el('preview').onclick=()=>{
+ const dates=[...new Set(projectClass(db,classKey(),baseCatalog)[mode].map(row=>row.date))].sort();
+ const picker=el('studentDate');
+ el('studentLabel').textContent=mode==='qua'?'Controllo del':'Fino al';
+ picker.replaceChildren(...dates.map(day=>new Option(dateText(day),day)));
+ picker.value=mode==='qua'?(dates.find(day=>day>=el('day').value)||dates.at(-1)||''):(dates.at(-1)||'');
+ picker.parentElement.hidden=!dates.length;
+ showStudentPage();el('sheet').showModal();
+};
+el('studentDate').onchange=showStudentPage;
+el('closeSheet').onclick=()=>el('sheet').close();
+function rebuild(){
+ const year=el('year').value;
+ drawers=structuredClone(db.catalog||baseCatalog);
+ for(const {title,category} of db.extra||[]){
+  if(drawers[category]&&!drawers[category].includes(title))drawers[category].push(title);
+ }
+ refreshCatalog();
+ el('year').replaceChildren();setupYears();
+ if(year&&!([...el('year').options].some(opt=>opt.value===year)))el('year').add(new Option(year+' / '+String(+year+1).slice(-2),year));
+ if(year)el('year').value=year;
+ el('year').onchange();
+}
+function refreshCatalog(){
+ catalog=Object.values(drawers).flat();
+ for(const id of ['category','drawerSelect'])el(id).replaceChildren(...Object.keys(drawers).map(name=>new Option(name,name)));
+ el('drawerSelect').onchange();
+}
+function persistCatalog(){
+ db.catalog=structuredClone(drawers);
+ delete db.extra;
+ refreshCatalog();
+}
+function renameReferences(oldTitle,title){
+ for(const [key,rows] of Object.entries(db)){
+  if(/^\d{4}-.*-(lez|qua|quiz)$/.test(key)){
+   for(const row of rows)if(row.title===oldTitle)row.title=title;
+  }
+ }
+ for(const map of [db.pdf,db.materials]){
+  if(map&&Object.hasOwn(map,oldTitle)){map[title]=map[oldTitle];delete map[oldTitle]}
+ }
+}
+el('drawerSelect').onchange=()=>{
+ const key=el('drawerSelect').value;
+ el('drawerName').value=key;
+ el('drawerColor').value=db.colors?.[key]||['#276bb2','#8a429b','#a84e13','#147764','#ac375f'][Object.keys(drawers).indexOf(key)]||'#2868b5';
+};
+function changeDrawer(action){
+ const old=el('drawerSelect').value,name=el('drawerName').value.trim();
+ if(action==='delete'){
+  if(drawers[old].length||Object.keys(drawers).length===1)return alert('Sposta prima le lezioni in un altro cassetto e mantieni almeno un cassetto.');
+  if(!confirm('Eliminare il cassetto vuoto «'+old+'»?'))return;
+  delete drawers[old];if(db.colors)delete db.colors[old];
+ }else{
+  if(!name||Object.hasOwn(Object.prototype,name)||Object.keys(drawers).some(k=>k.toLowerCase()===name.toLowerCase()&&(action==='new'||k!==old)))return alert('Inserisci un nome univoco.');
+  db.colors??={};
+  if(action==='new')drawers[name]=[];
+  else if(old!==name){drawers[name]=drawers[old];delete drawers[old];delete db.colors[old]}
+  db.colors[name]=el('drawerColor').value;
+  opened.add(name);
+ }
+ persistCatalog();save();render();
+ if(action!=='delete'){el('drawerSelect').value=name;el('drawerSelect').onchange()}
+}
+for(const action of ['new','edit','delete'])el(action+'Drawer').onclick=()=>changeDrawer(action);
+function downloadBackup(payload,label){
+ delete payload.extra;
+ const a=document.createElement('a');
+ a.href=URL.createObjectURL(new Blob([JSON.stringify({format:'OMG-Diario-1',data:payload},null,2)],{type:'application/json'}));
+ a.download='OMG-'+label+'-'+isoToday()+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000);
+}
+el('backup').onclick=()=>downloadBackup({...db,catalog:drawers},'diario');
+function validBackup(input){
+ const object=v=>v&&typeof v==='object'&&!Array.isArray(v);
+ if(input?.format!=='OMG-Diario-1'||!object(input.data))return false;
+ const d=input.data;
+ if(!object(d.catalog)||!Object.keys(d.catalog).length||d.extra)return false;
+ const names=new Set();
+ for(const [key,titles] of Object.entries(d.catalog)){
+  if(!key||Object.hasOwn(Object.prototype,key)||!Array.isArray(titles))return false;
+  for(const t of titles){
+   if(typeof t!=='string'||!t.trim()||Object.hasOwn(Object.prototype,t)||names.has(t))return false;
+   names.add(t);
+  }
+ }
+ for(const [k,v] of Object.entries(d)){
+  if(['catalog','materials','pdf','colors','shares'].includes(k)){if(!object(v))return false;continue}
+  if(!/^\d{4}-(3L|4L|4M|5L|5M)-(lez|qua|quiz)$/.test(k)||!Array.isArray(v))return false;
+  if(!v.every(r=>names.has(r.title)&&/^\d{4}-\d{2}-\d{2}$/.test(r.date)&&(!r.subjects||Array.isArray(r.subjects))))return false;
+ }
+ for(const sheet of Object.values(d.materials||{})){
+  if(!Array.isArray(sheet.questions)||sheet.questions.length!==20||!sheet.questions.every(q=>typeof q.prompt==='string'&&Array.isArray(q.options)&&q.options.length===3&&q.options.every(x=>typeof x==='string')&&[-1,0,1,2].includes(q.answer)))return false;
+ }
+ return new TextEncoder().encode(JSON.stringify(d)).length<1900000;
+}
+el('restore').onchange=async event=>{
+ const file=event.target.files[0];event.target.value='';
+ if(!file)return;
+ if(saving||dirty||blocked)return alert('Completa il salvataggio prima del ripristino.');
+ let input;
+ try{input=JSON.parse(await file.text());if(!validBackup(input))throw Error()}
+ catch{return alert('Backup non valido o troppo grande. Nessuna modifica applicata.')}
+ if(!confirm('Ripristinare tutto il diario? Scaricherai prima una copia dello stato attuale. I link di classe e i quiz attivi nel backup saranno ripristinati.'))return;
+ downloadBackup({...db,catalog:drawers},'prima-del-ripristino');
+ db=input.data;db.shares??={};rebuild();save();
+};
+el('copyYear').onclick=()=>{
+ const year=Number(el('year').value)+1;
+ const target=year+'-'+el('classe').value;
+ const source=entries('lez').filter(row=>row.actual);
+ const existing=db[target+'-lez']||[];
+ const fresh=source.filter(row=>!existing.some(other=>other.title===row.title));
+ if(!fresh.length)return alert('Nessuna nuova lezione svolta da copiare.');
+ if(!confirm('Pianificare '+fresh.length+' lezioni per '+el('classe').value+' nel '+year+'/'+(year+1)+'?'))return;
+ for(const row of fresh){
+  const next=Number(row.actual.slice(0,4))+1;
+  const suffix=row.actual.endsWith('-02-29')?'-02-28':row.actual.slice(4);
+  existing.push({title:row.title,date:next+suffix,previous:row.actual,subjects:row.subjects||[],note:'',actual:''});
+ }
+ db[target+'-lez']=existing;rebuild();el('year').value=year;mode='lez';el('year').onchange();save();
+};
+el('printProgram').onclick=()=>{
+ const data=projectClass(db,classKey(),baseCatalog);
+ if(!data.lez.length)return alert('Non ci sono ancora lezioni confermate come svolte.');
+ const paper=el('printArea');
+ paper.replaceChildren(make('h2','Programma svolto · '+data.classe+' · '+data.year));
+ for(const item of data.lez)paper.append(make('p',[dateText(item.date),item.title,item.category,...item.subjects].join(' · ')));
+ window.print();
+};
+
+start();
+</script></html>
